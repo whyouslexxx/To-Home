@@ -1,0 +1,20 @@
+# A pushed tag v* becomes a release with To-Home.zip; the text of the tag is its description. The launcher reads releases/latest.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          unzip -l To-Home.zip | grep -q Garage.exe
+          gh release create "$GITHUB_REF_NAME" To-Home.zip --verify-tag --latest --title "To home $GITHUB_REF_NAME" --notes "$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME")"
+        env:
+          GH_TOKEN: ${{ github.token }}
